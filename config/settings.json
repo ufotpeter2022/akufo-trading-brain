@@ -1,0 +1,10 @@
+{
+    "lockout_restart_mode": "MIDNIGHT",
+    "max_daily_loss_percent": 25.0,
+    "max_open_positions": 10,
+    "leverage": 15,
+    "margin_mode": "ISOLATED",
+    "risk_percent": 3.0,
+    "minimum_risk_reward": 2.0,
+    "minimum_confidence": 70
+}
