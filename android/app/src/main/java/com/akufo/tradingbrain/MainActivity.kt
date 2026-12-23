@@ -18,7 +18,7 @@ import okhttp3.Request
 import org.json.JSONObject
 import org.json.JSONArray
 
-private const val API_URL = "http://127.0.0.1:5000"
+private const val API_URL = "http://127.0.0.1:5001"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
