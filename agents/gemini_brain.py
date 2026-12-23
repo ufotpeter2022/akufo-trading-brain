@@ -1,29 +1,52 @@
 import os
+import json
+import urllib.request
+import urllib.error
 from pathlib import Path
 from dotenv import load_dotenv
-from google import genai
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-
 load_dotenv(BASE_DIR / ".env")
 
 MODEL = "gemini-3.5-flash-lite"
-
 api_key = os.getenv("GEMINI_API_KEY")
-
-client = genai.Client(api_key=api_key) if api_key else None
 
 
 def ask_gemini(prompt):
-    if client is None:
+    if not api_key:
         return None
 
     try:
-        response = client.models.generate_content(
-            model=MODEL,
-            contents=prompt
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta/"
+            f"models/{MODEL}:generateContent"
         )
-        return response.text
+
+        payload = {
+            "contents": [
+                {"parts": [{"text": prompt}]}
+            ]
+        }
+
+        request = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": api_key
+            },
+            method="POST"
+        )
+
+        with urllib.request.urlopen(request, timeout=60) as response:
+            result = json.loads(response.read().decode("utf-8"))
+
+        parts = result["candidates"][0]["content"]["parts"]
+        return "".join(part.get("text", "") for part in parts) or None
+
+    except urllib.error.HTTPError as error:
+        print(f"Gemini API HTTP Error: {error.code}")
+        return None
 
     except Exception as error:
         print(f"Gemini API Error: {error}")
@@ -31,12 +54,11 @@ def ask_gemini(prompt):
 
 
 def check_gemini():
-    if client is None:
+    if not api_key:
+        print("GEMINI API KEY: MISSING")
         return False
 
-    response = ask_gemini(
-        "Reply with exactly: GEMINI BRAIN ONLINE"
-    )
+    response = ask_gemini("Reply with exactly: GEMINI BRAIN ONLINE")
 
     if response:
         print("GEMINI BRAIN: ONLINE")
